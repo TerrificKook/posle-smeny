@@ -297,9 +297,37 @@ header .share{background:var(--blue)}
 .spoken{background:#ffdfef;border-radius:1em 1em .2em 1em;padding:.6em .8em;align-self:flex-end;max-width:95%;overflow-wrap:anywhere}
 .panel .client-reply{width:100%;gap:.45em}.client-reply input{min-width:0}.client-reply .secondary{background:var(--blue);font-size:.92em}
 .work:has(.client-reply) .answer{min-height:2.7em;padding:.5em .7em}
+.stock-grid,.items{grid-auto-rows:max-content;align-content:start}
+.items,.part>.tabs{flex-shrink:0}
+.figure-control{display:flex;align-items:center;gap:.65em;padding:.6em .75em;background:#fff9ff;border:1px solid #d5adde;border-radius:.9em}
+.figure-control label{white-space:nowrap;font-size:.92em}
+.figure-control input{flex:1;accent-color:#d82e8e;cursor:pointer;min-height:1.75em}
+.figure-control output{color:#8e2665;min-width:2.4em;font-size:.87em;text-align:center}
+.part>.tabs{position:sticky;top:0;z-index:2;background:#fff4fe;padding:.2em .08em .35em}
+.part>.tabs button{padding-inline:.1em;min-height:2.9em}
+.panel:has(#bust) .part{gap:.52em}
+@media(max-width:370px){.part>.tabs button{font-size:.77em}}
 .stock-grid{overflow:auto;max-height:42vh;padding:.3em .25em .6em;min-height:10em;overscroll-behavior:contain}
 .fresh-badge{font:900 .89em Arial,sans-serif;color:white;background:#cd1877;border-radius:.37em;padding:.1em .32em}
 .stock-grid .card small{overflow-wrap:anywhere}
+.panel .boutique-grid{flex-shrink:1;min-height:8.5em}
+.boutique-grid .card{justify-content:flex-start;padding-inline:.22em}
+.boutique-grid .money,.boutique-grid .tag{margin-top:auto}
+.boutique-grid .fresh-badge{position:absolute;top:.3em;left:.3em;font-size:.81em}
+.boutique-grid .item{height:4.2em;margin-top:.72em}
+.boutique-grid .card small{line-height:1.13}
+@media(min-width:761px) and (max-height:820px){
+ .panel.mall:has(.boutique-grid){gap:1.45vh}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .panel.mall:has(.boutique-grid){max-height:76%;gap:.52em}
+ .boutique-grid .item{height:3.85em}
+ .panel.mall:has(.boutique-grid) .tabs button{min-height:2.7em}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .panel.mall:has(.boutique-grid)>.secondary:last-child{display:none}
+ .boutique-grid .item{height:3.85em}
+}
 .schedule .card.on{box-shadow:inset 0 0 0 2px #db2482,0 2px #af6eaf}
 @media(max-width:760px) and (orientation:portrait){
  .panel.walk{max-height:70%}.panel.work:has(.client-reply){gap:.58em;max-height:72%}
@@ -695,9 +723,9 @@ const skin=['#ffe2d0','#ffd2b4','#efad82','#d58d62','#b86b49','#884a39','#603733
 const hair=['#864630','#442723','#292237','#bf562e','#e7a65a','#ffe2a6','#e4dbe8','#d57192','#9674c7','#31898b']
 const eyes=['#95512b','#372741','#4077a5','#478b68','#75c8da','#9a639e','#8692a3','#dfa43a']
 const lips=['#df695e','#cb405a','#a64057','#fa927f','#9f5548','#aa5485']
-const defaults={skin:1,hair:0,style:8,eye:0,lash:1,brow:0,nose:0,mouth:0,lip:0,blush:1,pierce:0,shape:0}
+const defaults={bust:40,skin:1,hair:0,style:8,eye:0,lash:1,brow:0,nose:0,mouth:0,lip:0,blush:1,pierce:0,shape:0}
 const presets=[{}, {style:1,hair:2,skin:3,eye:1,brow:1,lash:0,blush:0,shape:1}, {style:2,hair:5,skin:0,eye:2,brow:2,mouth:1,blush:2}, {style:3,hair:1,skin:5,eye:3,lip:3,blush:1}, {style:4,hair:7,skin:2,eye:5,lash:2,mouth:2}, {style:5,hair:3,skin:1,eye:3,lash:0,brow:1,shape:1,blush:3}]
-const basic={top:'baby',bottom:'bootcut',shoe:'sneak',sock:'',hat:'',neck:'',ear:'',bag:'',glass:''}
+const basic={top:'baby',sweater:'',jacket:'',bra:'baseVest',shortie:'baseShortie',bottom:'bootcut',shoe:'sneak',sock:'',hat:'',neck:'',ear:'',bag:'',glass:''}
 const ink='#492937'
 const svg=(body,box='0 0 64 64',cl='')=>`<svg class="${cl}" preserveAspectRatio="${cl==='doll'&&box.endsWith('686')?'xMidYMax':'xMidYMid'} meet" aria-hidden="true" viewBox="${box}" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">${plainColors&&/^(doll|portrait|cosmetic|item)$/.test(cl)?simplePaint(body):body}</svg>`
 const path=(d,c='none',s='none',w=2,attr='')=>`<path d="${d}" fill="${c}" stroke="${s}" stroke-width="${w}" ${attr}/>`
@@ -712,6 +740,7 @@ const heart=(x,y,z,c,s='none')=>group(path('M0 10C-18 -1 -7 -12 0 -5C7 -12 18 -1
 const star=(x,y,z,c='#ffdf62',s='#a8583c')=>group(path('M0 -11L3 -4L11 -3L5 3L7 11L0 7L-7 11L-5 3L-11 -3L-3 -4Z',c,s,1.6),`translate(${x} ${y}) scale(${z})`)
 const bow=(x,y,z,c)=>group(path('M0 0Q-25 -22 -21 -4Q-25 16 -2 4Q20 18 21 5Q25 -22 0 0Z',c,ink,2)+path('M-12 -3L0 2L12 -3','none',mix(c,-.3),2)+circ(0,1,6,mix(c,.2),ink,2),`translate(${x} ${y}) scale(${z})`)
 let uid=0
+const bodyFit=s=>group(s,'translate(160 0) scale(.875 1) translate(-160 0)')
 function doll(a,outfit={},mode='',tired=false,sleep=false,mood="",paint={}){
  const baseLip=paint.lipstick||lips[a.lip]
  const id='a'+(++uid),url=n=>'url(#'+id+n+')',S=skin[a.skin],H=hair[a.hair],E=eyes[a.eye],L=paint.gloss?tint(baseLip,paint.gloss,.55):baseLip,K=mix(S,-.46),F=mix(H,-.56),hl=mix(H,.34),shade=mix(H,-.29), st=a.style, wide=a.shape===1
@@ -784,7 +813,16 @@ function doll(a,outfit={},mode='',tired=false,sleep=false,mood="",paint={}){
   const arms=pair(path('M106 256Q88 264 90 310C84 332 76 372 73 392Q61 410 70 427L77 435Q86 435 83 420L86 416Q93 425 91 412L88 396Q101 359 105 316L114 274Z',url('arm'))+path('M76 432L73 419M81 430L78 417','none',K+'87',1)+oval(91,339,5,24,url('spec'),'none',0,'opacity=".35" transform="rotate(12 91 339)"'))
   const lightCloth=s=>shadowed(s,id+'cloth')
   const feet=pair(path('M121 536L146 536L149 570Q149 583 136 583L100 582Q85 577 98 567L120 553Z',url('leg'))+oval(111,568,13,6,url('spec')))
-  body=group(lower(feet+legs+item('sock')+item('shoe'))+torso+arms+lightCloth(lower(item('bottom')))+item('navel')+lightCloth(item('top'))+lightCloth(item('neck')+item('bag')),'translate(160 0) scale(.875 1) translate(-160 0)')
+  // Skirts are cut in body coordinates. Only trousers and shorts follow the longer legs.
+  const base=outfit.fittingBase
+  const bottom=base?item('shortie'):item('bottom')
+  const hips=base||goods[outfit.bottom]?.skirt?lightCloth(bottom)+arms:arms+lightCloth(lower(bottom))
+  const upper=slot=>lightCloth(bodiceFit(item(slot),a.bust))
+  const jacket=goods[outfit.jacket],sweater=goods[outfit.sweater]
+  const openJacket=!jacket||jacket.layerArt&&jacket.type!=='varsity'||jacket.type==='showcoat'
+  const openKnit=!sweater||['cardigan','zipHood'].includes(sweater.type)
+  const layers=base?upper('bra'):(openJacket?(openKnit?upper('top'):'')+upper('sweater'):'')+upper('jacket')
+  body=bodyFit(lower(feet+legs+item('sock')+item('shoe'))+bodiceFit(torso,a.bust)+hips+item('navel')+layers+lightCloth(item('neck')+item('bag')))
  }
  const portrait=s=>mode?s:group(s,'translate(160 230) scale(.83) translate(-160 -230)')
  return svg(`<defs>${def}</defs>`+portrait(hairDetail(back))+body+portrait((mode==='head'?head:shadowed(head,id+'faceShadow'))+(mode==='head'?hairDetail(front):shadowed(hairDetail(front),id+'fringe'))+item('ear')+item('glass')+item('hat')+headphones),mode==='head'?'25 7 270 244':mode==='zoom'?'0 0 320 323':'0 32 320 686',mode==='head'?'portrait':'doll')
@@ -1011,6 +1049,8 @@ const aisles=[
 
 function garment(key,mini=false){
  const it=goods[key],t=it.type
+ if(it.skirt)return skirtArt(it)
+ if(it.layerArt)return layerArt(it)
  if(key==='bootcut'||t==='showjeans')return fittedDenim(it.color,t==='showjeans')
  if(['bootcut','flare','wide90','printed','freshDenim'].includes(t))return fashionDenim(it)
  const print=it.slot==='top'&&it.pattern?emblem((it.pattern+1)%7,160,294,1.45):''
@@ -1025,7 +1065,7 @@ function sew(key,mini=false){
  if(t.startsWith('show'))return runway(t,c)
  if(slot==='navel')return circ(160,328,2.4,'#fff',ink,1)+line('M160 328V337','#93839a',2)+(t==='stone'?circ(160,337,5.6,c,ink,1.3):t==='love'?heart(160,336,.64,c,ink):star(160,336,.63,c,ink))+glint(163,334,.23)
  if(Object.hasOwn(cutNames,t)||['coat','fluffy','sleep','shorts','sleepShort','sportShort','wide90','ankle'].includes(t))return newCut(t,c)
- if(slot==='top'){
+ if(slot==='top'||slot==='sweater'){
   const long=['vel','snow','knit','fir'].includes(t)
   const arm=long?pair(draw('M112 256Q78 255 79 302L66 357Q62 365 71 367L68 375L94 379L98 366Q105 365 103 358L119 298Z')+line('M70 366L96 370M80 355L98 346M89 300L97 303')):
    pair(draw('M129 250Q85 252 78 296L110 308L127 284Z')+line('M82 287L106 296'))
@@ -1041,9 +1081,6 @@ function sew(key,mini=false){
   return arm+body
  }
  if(slot==='bottom'){
-  if(['check','skirt','fur'].includes(t)){
-   return draw('M103 327L217 327L244 425Q160 448 76 425Z')+rep(5,i=>path(`M${111+i*24} 354L${91+i*32} ${427+(2-Math.abs(2-i))*4}l10 1Z`,d))+line('M100 357Q160 367 220 357')+(t==='fur'?path('M78 418Q160 443 242 418L245 432Q160 458 75 432Z','#fffbeb',ink,2):line('M82 415Q160 436 238 415',light,5))+(t==='check'?line('M92 379Q160 398 228 379M85 399Q160 419 235 399M121 354L109 431M159 354V435M199 354L211 431','#ffe9b68c',6):'')
-  }
   let flare=t==='flare'
   return draw(flare?'M107 326H213Q231 357 204 452L235 560H164L160 385L156 560H85L116 452Q89 371 107 326Z':'M103 326H217Q235 372 216 445L214 532L164 533L160 387L156 533L106 532L104 448Q87 365 103 326Z')+
    pair(path(flare?'M102 369L120 450L101 555L87 556L116 451Z':'M103 363L117 425L114 436L136 440L112 444L118 508L108 523L105 448Q95 390 103 363Z',d)+line('M99 380Q124 378 127 353',edge,2.2)+line('M104 381Q117 430 112 486',light,2)+(!flare?draw('M102 514L157 515L157 536L102 535Z',light,2.6)+line('M114 453l19 -6M114 461l11 -2'):line('M108 547l37 -5',light,4)))+line('M103 356Q160 363 217 356M150 360Q147 385 160 383')+circ(160,355,4,'#ffce68',ink)
@@ -1072,10 +1109,13 @@ function sew(key,mini=false){
 }
 function preview(k){
  const it=goods[k]
+ if(it.skirt)return svg(bodyFit(garment(k)),skirtBox(it.skirt),'item')
+ if(it.slot==='jacket'||it.slot==='sweater')return svg(garment(k,true),it.type==='trench'?'40 217 240 266':'40 211 240 205','item')
+ if(isLinen(it))return svg(garment(k,true),it.slot==='bra'?'82 235 156 104':'78 322 164 119','item')
  if(it.slot==='utensil')return toolIcon(k)
  if(it.meal)return dishIcon(k)
  if(it.slot==='food'||it.slot==='ingredient')return em(it.type)
- const box={sock:'69 390 182 210',navel:'143 318 34 31',top:'51 216 218 188',bottom:['skirt','check','fur','shorts','sportShort','sleepShort'].includes(it.type)?'54 300 212 174':'26 309 268 265',shoe:'58 449 204 164',ear:'49 166 75 68',neck:'105 227 110 101',hat:it.type==='bow'?'170 12 110 110':'29 -38 268 234',bag:'154 313 119 111',glass:'57 75 206 176'}
+ const box={sock:'69 390 182 210',navel:'143 318 34 31',top:'51 216 218 188',bottom:['shorts','sportShort','sleepShort'].includes(it.type)?'54 300 212 174':'26 309 268 265',shoe:'58 449 204 164',ear:'49 166 75 68',neck:'105 227 110 101',hat:it.type==='bow'?'170 12 110 110':'29 -38 268 234',bag:'154 313 119 111',glass:'57 75 206 176'}
  return svg(garment(k,true),box[it.slot],'item')
 }
 
@@ -1207,14 +1247,14 @@ function runway(t,c){
   return path(`M${x} ${y}q-11 7 -9 22q3 -10 12 -14l-2 10q8 -11 4 -19Z`,['#ffffff63','#9e2b623b','#ffdae86e','#e235762a'][(j*5+i)%4])
  }))
  const collar=rep(12,j=>path(`M${131-j*.32} ${239+j*8.4}q-13 -6 -21 12l1 14 6 -7 5 10 5 -10 9 10 -2 -17Z`,j%2?'#ffc1dc':'#ffe6eeac'))
- return top+pair(jacket+fluff+collar)
+ return pair(jacket+fluff+collar)
 }
 function purchaseCost(){
  if(tryOn==='complete')return displayLook.reduce((sum,key)=>sum+(g.owned.includes(key)?0:goods[key].price),0)
  return g.owned.includes(tryOn)?0:goods[tryOn].price
 }
 function wearDisplay(clothes){
- Object.assign(clothes,{hat:'',bag:'',glass:'',ear:''})
+ Object.assign(clothes,{hat:'',bag:'',glass:'',ear:'',sweater:'',top:'rhinestones'})
  for(const k of displayLook)clothes[goods[k].slot]=k
 }
 
@@ -1343,6 +1383,389 @@ function fashionDenim(it){
  seam('M150 345Q150 370 160 371V344')+circ(160,338,4,buckle)+print
 }
 
+// Both the catalogue and the doll use the same cut, including the horizontal body fit.
+// Heights are measured on the dressed doll. The knee is at 501 and the ankle at 642.
+const skirtShop=stores.length
+const skirtLengths=['Все','Мини','Миди','Макси']
+stores.push(['Только юбки','Мини, миди и макси','skyTennis'])
+function skirtCut(cut,hem,width,trim='',tags=''){
+ return {cut,hem,width,trim,tags,lengthId:hem<480?1:hem<600?2:3}
+}
+// Retain the keys of the free starter skirt, the original boutiques and friends' outfits.
+for(const it of catalog){
+ if(it.slot!=='bottom')continue
+ if(it.type==='skirt')it.skirt=skirtCut('pleats',412,74,'ribbon','складки плиссе')
+ if(it.type==='check')it.skirt=skirtCut('plaid',414,71,'check','клетка')
+ if(it.type==='fur')it.skirt=skirtCut('bell',419,77,'fur','мех зима новогодняя')
+}
+const skirtStock=[
+ // Day, key, label, price, fabric, cut, hem, half-width, detail, search terms.
+ [1,'blackChain','Чёрная с цепочкой',79,'262434','pleats',411,74,'chain','складки серебро'],
+ [1,'skyTennis','Голубая теннисная',65,'75c5fa','pleats',414,77,'sport','спорт белые полоски'],
+ [1,'snowEve','Новогодняя ночь',90,'c91f44','bell',420,78,'snow','красная снежинки мех зима'],
+ [1,'sugarTutu','Розовое суфле',85,'ff95bf','tiers',423,83,'pearl','розовая пачка оборки'],
+ [1,'darkWrap','Чёрная с запахом',94,'282438','wrap',533,67,'pin','асимметрия'],
+ [1,'iceVeil','Голубая метель',99,'76c2ef','sun',556,97,'frost','новогодняя снежинки зима'],
+ [1,'pineVelvet','Изумрудная ёлка',115,'10725e','gown',643,115,'festive','новогодняя зелёная бархат звёзды'],
+ [1,'blackSatin','Чёрный атлас',95,'221f31','mermaid',650,87,'gem','чёрная шёлк годе'],
+ [1,'candyDenim','Синий деним',75,'487bb6','denim',414,64,'denim','джинсовая синяя'],
+ [2,'metroCheck','Клетка 90-х',76,'9a2848','plaid',415,76,'strap','бордовая пряжка'],
+ [2,'sunDrops','Лимонный горошек',82,'f6b43b','sun',530,96,'dots','жёлтая солнце ретро'],
+ [2,'lilacMist','Лиловый туман',118,'ba97e9','tiers',628,108,'pearl','фиолетовая оборки'],
+ [3,'midnightLace','Чёрное кружево',87,'312937','tiers',418,82,'lace','чёрная готика оборки'],
+ [3,'cherryRose','Чайная роза',89,'e17a90','wrap',555,82,'flowers','розовая цветы запах'],
+ [3,'seaStars','Звёздный лёд',125,'567bc9','gown',645,108,'frost','голубая синяя новогодняя снежинки зима'],
+ [4,'mirrorBall','Серебро диско',85,'acb5d5','wrap',426,66,'disco','серебристая блёстки'],
+ [4,'mintDaisy','Мятные ромашки',72,'7ad9c2','bell',416,77,'flowers','зелёная цветы'],
+ [4,'denimLong','Джинсовая 2004',110,'385680','denim',624,71,'denim','синяя деним']
+]
+for(const [day,key,name,price,color,...style] of skirtStock){
+ const cut=skirtCut(...style)
+ itemAt(skirtShop,day,key,name+' · '+skirtLengths[cut.lengthId].toLowerCase(),price,'bottom','skirt','#'+color)
+ goods[key].skirt=cut
+}
+function skirtKeywords(it){
+ const s=it.skirt
+ return ['юбка юбки юбочка юбочки',s.tags,skirtLengths[s.lengthId],['','короткая короткие','средняя','длинная длинные'][s.lengthId]].join(' ')
+}
+function skirtBox({width,hem}){
+ const w=2*Math.ceil(width*.875+6)
+ return [160-w/2,328,w,hem-307].join(' ')
+}
+function skirtArt(it){
+ const {cut,hem:y,width:w,trim}=it.skirt
+ const c=it.color,[sun,shade]=studioLight()
+ const id='hem'+(++uid),url=s=>'url(#'+id+s+')'
+ const hi=v=>tint(c,sun,v),lo=v=>tint(c,tint(shade,'#110e21',.74),v)
+ const silver='#fff5ff',gold='#ffd77b',metal=trim==='festive'||trim==='pin'||trim==='denim'?gold:silver
+ const line=(d,col=lo(.46),sw=1.6)=>path(d,'none',col,sw)
+ const left=160-w,right=160+w,h=y-370
+ const top='M122 337Q123 333 127 335Q160 349 193 335Q197 333 198 337'
+ // Curved waistband and hip seams have common tangent directions across all cuts.
+ const side='C204 348 212 355 215 372'
+ let outline=top+side
+ if(cut==='mermaid'){
+  outline+='C224 417 202 480 209 535Q214 596 '+right+' '+y
+ }else if(cut==='gown'||cut==='sun'){
+  outline+='Q219 '+(372+h*.24)+' '+right+' '+y
+ }else{
+  outline+='Q'+(cut==='denim'?222:216+w*.03)+' '+(372+h*.33)+' '+right+' '+y
+ }
+ const arc=dy=>'M'+left+' '+(y+dy)+'Q160 '+(y+dy+16)+' '+right+' '+(y+dy)
+ const waviness=cut==='tiers'?6:cut==='gown'||cut==='sun'||cut==='mermaid'?4:0
+ outline+=waviness?rep(8,i=>'q'+(-w/8)+' '+(i%2?7+waviness:6-waviness)+' '+(-w/4)+' '+(3.5-i)):'Q160 '+(y+16)+' '+left+' '+y
+ outline+=cut==='mermaid'?'Q106 596 111 535C118 480 96 417 105 372':
+  cut==='gown'||cut==='sun'?'Q101 '+(372+h*.24)+' 105 372':
+  'Q'+(cut==='denim'?98:104-w*.03)+' '+(372+h*.33)+' 105 372'
+ outline+='C108 355 116 348 122 337Z'
+ const satin=['mermaid','wrap','gown'].includes(cut)
+ const defs=linear(id+'cloth',[lo(.55),c,hi(satin?.29:.18),c,lo(.15),c,hi(.1),lo(.2),lo(.53)])+
+  linear(id+'belt',[lo(.6),c,hi(.17),c,lo(.46)])+
+  linear(id+'fold',[[0,'#1a0b35',.39],[.24,'#1a0b35',.07],[.5,'#ffffff',.19],[1,'#ffffff',0]])+
+  linear(id+'fade',[[0,'#ffffff',0],[.6,'#ffffff',.03],[1,'#e1f4ff',.7]],0,0,0,1)+
+  '<clipPath id="'+id+'mask">'+path(outline,'white')+'</clipPath>'
+ let cloth=path(outline,url('cloth')),accents=''
+ const clip=body=>group(body,'','clip-path="'+url('mask')+'"')
+ const pleated=cut==='pleats'||cut==='plaid'
+ if(pleated||cut==='sun'||cut==='gown'||cut==='bell'){
+  const count=pleated?8:cut==='bell'?5:10
+  cloth+=rep(count,i=>{
+   const dx=i/count*2-1,x=160+dx*54,b=160+dx*w
+   const x2=x+108/count,b2=b+2*w/count
+   return path('M'+x+' 359L'+b+' '+(y+15)+'H'+b2+'L'+x2+' 359Z',url('fold'))+
+    (pleated?path('M'+x+' 361L'+b+' '+(y+15)+'h4Z',lo(.52)+'b8'):'')
+  })
+ }
+ if(cut==='plaid'){
+  cloth+=rep(3,i=>line(arc(-12-i*22),'#fff3c95c',7)+line(arc(-17-i*22),'#30234c66',1.8))+
+   rep(5,i=>line('M'+(114+i*23)+' 355L'+(97+i*31.5)+' '+(y+10),'#fffae770',5))
+ }
+ if(cut==='wrap'){
+  const mid=y-18-(h*.32)
+  cloth+=path('M104 351H225V'+mid+'Q177 '+(y+3)+' '+(left-6)+' '+(y-3)+'Z',url('cloth'))+
+   line('M220 '+mid+'Q177 '+(y+3)+' '+(left-6)+' '+(y-3),lo(.72)+'80',4)+
+   line('M220 '+(mid-4)+'Q177 '+(y-1)+' '+(left-6)+' '+(y-7),hi(.46),1.6)+
+   rep(4,i=>path('M199 362Q167 '+(370+i*8)+' 92 '+(369+i*h*.11)+'Q159 '+(381+i*8)+' 199 362',i%2?'#ffffff24':'#1a0b351f'))
+ }
+ if(cut==='mermaid'){
+  cloth+=rep(6,i=>path('M'+(114+i*18)+' 473Q'+(135+i*10)+' 550 '+(left-8+i*32)+' '+(y+18)+'h36Z',url('fold')))+
+   path('M110 358Q105 467 201 408Q127 449 110 358','#ffffff18')
+ }
+ if(cut==='tiers'){
+  for(let n=2;n>=0;n--){
+   const bottom=365+(y-365)*(n+1)/3
+   const band='M40 '+(bottom-9)+'Q160 '+(bottom+18)+' 280 '+(bottom-9)
+   cloth+=line(band,'#28123755',9)+line(band,hi(.38),3)+
+    rep(18,i=>{
+     const x=42+i*13
+     return path('M'+(x+10)+' '+(bottom-(y-365)/3-6)+'l-10 '+((y-365)/3+8)+'h16Z',url('fold'))
+    })
+   if(trim==='lace')cloth+=rep(22,i=>oval(48+11*i,bottom-4+8*Math.sin(i/21*Math.PI),5.4,4,'none','#f8cafe99',1.4))
+  }
+ }
+ if(cut==='denim'){
+  const stitch=d=>line(d,'#f8dca6',1.3)
+  cloth+=pair(stitch('M96 383Q128 381 130 359M101 386Q131 384 134 359')+circ(130,364,2.4,gold))+
+   stitch('M150 358V383Q150 390 160 390M160 358V'+(y+10))+stitch(arc(-6))+stitch(arc(-2))+
+   rep(y>600?8:2,i=>circ(160,372+30*i,3.8,lo(.39))+circ(160,371+30*i,3.1,gold))
+  if(y>600)cloth+=pair(path('M106 436H141V499L103 495Z',hi(.09))+stitch('M103 438H141V498L106 495M104 445L125 456L141 445')+circ(125,451,2,gold))
+ }
+ const flake=(x,y,r)=>group(rep(6,i=>group(line('M0 0V-10M-3 -8L0 -5L3 -8','#fffefa',1.8),'rotate('+60*i+')')),'translate('+x+' '+y+') scale('+r+')')
+ if(trim==='snow'||trim==='fur'){
+  cloth+=line(arc(-5),'#d7cde6',18)+line(arc(-4),'#fff9f5',14)+
+   rep(20,i=>oval(left+i*2*w/19,y-9+8*Math.sin(i/19*Math.PI),6,5,'#fff9f5'))
+  if(trim==='snow')cloth+=rep(5,i=>flake(111+i*24,384+i%2*10,i===2?1.12:.74))+
+   rep(12,i=>circ(101+11*i,370+29*(i%3)/2,1.7,'#fff4ee'))
+ }
+ if(trim==='frost'||trim==='festive'){
+  if(trim==='frost')cloth+=path(outline,url('fade'))
+  cloth+=rep(30,i=>circ(85+i*47%156,376+i*23%(h-5),i%3+1,'#fff8efac'))+
+   rep(9,i=>{
+    const x=160+(i-4)*(w-12)/4,z=y-24-i%2*29
+    return trim==='frost'?flake(x,z,i%2?1.28:.85):star(x,z,i%2?1.19:.76,gold,'none')
+   })+line(arc(-9),metal,3)
+ }
+ if(trim==='flowers'||trim==='dots'||trim==='disco'){
+  const rows=y<500?2:6
+  cloth+=rep(rows,j=>rep(6,i=>{
+   const x=99+23*i+10*(j%2),z=373+j*(h-12)/(rows-1)
+   return trim==='flowers'?emblem(2,x,z,i%2===0?.81:.59):trim==='dots'?circ(x,z,4.4,'#fffbee'):glint(x,z,(3+i%3)*.14)
+  }))
+ }
+ if(trim==='ribbon'||trim==='check')cloth+=line(arc(-7),hi(.56),3)
+ if(trim==='sport')cloth+=line(arc(-10),'#f8fdff',4)+line(arc(-4),'#f8fdff',2)
+ const waistband=path(top+'L211 357Q160 374 109 357Z',url('belt'))+
+  line('M111 355Q160 372 209 355',lo(.44)+'b3',1.8)+line('M121 339Q160 355 199 339',hi(.4)+'ca',1.6)
+ cloth+=waistband
+ if(trim==='chain'||trim==='gem'||trim==='pearl'){
+  const beads=trim==='pearl'
+  accents+=line('M155 356Q176 402 208 356','#63506f',2.4)+
+   rep(18,i=>{
+    const t=i/17
+    return circ(155+42*t+11*t*t,356+92*t*(1-t),beads?2.45:1.75,i%2?'#e4dbff':'#fff9fa')
+   })+heart(180,384,.79,beads?'#ffdee6':silver)+glint(183,380,.45)
+ }
+ if(trim==='strap'||trim==='pin'||trim==='sport'){
+  const leather=trim==='sport'?'#f8fdff':trim==='strap'?'#332740':lo(.65)
+  cloth+=line('M106 345Q160 367 214 345',leather,9)
+  accents+=trim==='sport'?heart(193,352,.71,c):path('M182 344L199 341L201 353L184 356Z','none',metal,3)+line('M189 349L201 347',metal,2)
+ }else if(trim==='festive'||trim==='snow'){
+  cloth+=line('M104 347Q160 369 216 347',trim==='snow'?'#671c44':gold,8)
+  accents+=path('M151 351H169V365H151Z','none',gold,3.8)+glint(168,351,.52)
+ }else{
+  accents+=circ(160,353,4,lo(.45))+circ(160,352,3.6,metal)+circ(159,351,1.35,'#ffffff')
+ }
+ return group('<defs>'+defs+'</defs>'+clip(cloth)+accents,'','data-skirt="'+it.key+'"')
+}
+
+// Independent outfit layers. Old clothing keys must keep working in every saved look.
+Object.assign(slots,{sweater:'Кофты',jacket:'Куртки',bra:'Бельё · Лифы и топы',shortie:'Бельё · Низ'})
+const warmShop=stores.length,linenShop=warmShop+1
+stores.push(['Кофты и куртки','Худи, зипки, бомберы и пуховики','icePuff'],['Нежный хлопок','Бельё, лифы, топы и шортики','lavBra'])
+const rackSlots=['','sweater','jacket','linen']
+let rack=0
+const isLinen=it=>it?.slot==='bra'||it?.slot==='shortie'
+const layerType=it=>isLinen(it)?'linen':it.slot
+const innerTabs=['Все','Лифы','Топы','Низ']
+const warmTabs=['Все','Кофты','Куртки']
+const innerShelf=it=>it.slot==='shortie'?3:it.type==='camisole'||it.type==='sportBase'?2:1
+function storeTabs(id){
+ if(id===skirtShop)return skirtLengths
+ if(id===warmShop)return warmTabs
+ if(id===linenShop)return innerTabs
+}
+function onShelf(it,id,index){
+ if(it.shop!==id)return false
+ if(!index)return true
+ if(id===skirtShop)return it.skirt.lengthId===index
+ if(id===warmShop)return it.slot===rackSlots[index]
+ if(id===linenShop)return innerShelf(it)===index
+ return true
+}
+for(const it of catalog){
+ if(it.slot!=='top')continue
+ if(['vel','knit','snow','fir','zip90','check90'].includes(it.type))it.slot='sweater'
+ if(['denim90','rock90','showcoat'].includes(it.type))it.slot='jacket'
+}
+goods.pinkfur.name='Шубка с витрины'
+function layeredLook(clothes){
+ if(!clothes)return
+ const slot=goods[clothes.top]?.slot
+ if(slot==='sweater'||slot==='jacket'){
+  clothes[slot]=clothes.top
+  clothes.top=clothes.top==='pinkfur'?'rhinestones':basic.top
+ }
+ for(const slot of ['jacket','sweater','bra','shortie'])clothes[slot]??=basic[slot]
+ return clothes
+}
+function restoreLayers(s){
+ layeredLook(s.clothes)
+ layeredLook(s.dayLook)
+ for(const p of Object.values(s.social.looks))layeredLook(p.clothes)
+}
+const layerStock=[
+ // The first four pieces are free, including a complete basic set.
+ [0,'lilacZip','Зипка «Сирень»',0,'sweater','zipHood','aa8ee1'],
+ [0,'baseJean','Куртка из денима',0,'jacket','jeanJacket','779bc1'],
+ [0,'baseVest','Хлопковый топ',0,'bra','sportBase','ede6ff'],
+ [0,'baseShortie','Хлопковые шортики',0,'shortie','boxer','ede6ff'],
+ [1,'roseHood','Худи «Сорбет»',75,'sweater','hoodie','f589bb'],
+ [1,'blackZip','Чёрная зипка',80,'sweater','zipHood','302c41'],
+ [1,'mintKnit','Кардиган «Мята»',70,'sweater','cardigan','75cbb8'],
+ [1,'icePuff','Голубой пуховик',98,'jacket','puffer','80c6f7'],
+ [1,'cityTeam','Бомбер 04',88,'jacket','varsity','af284e'],
+ [1,'shortMoto','Куртка байкера',95,'jacket','biker','353346'],
+ [2,'nightHood','Худи «Орбита»',95,'sweater','hoodie','434989'],
+ [2,'college','Свитшот 2004',75,'sweater','sweatshirt','507abe'],
+ [2,'chocTeddy','Куртка тедди',98,'jacket','teddy','b07864'],
+ [2,'midnightPuff','Пуховик «Ночь»',125,'jacket','puffer','363c58'],
+ [3,'peachZip','Зипка «Персик»',85,'sweater','zipHood','f99775'],
+ [3,'creamKnit','Свитер в полоску',70,'sweater','stripedKnit','ffe4cd'],
+ [3,'trench','Плащ «Карамель»',119,'jacket','trench','c78e68'],
+ [3,'cherryJean','Вишнёвая джинсовка',99,'jacket','jeanJacket','be4560'],
+ [4,'berryKnit','Малиновый кардиган',78,'sweater','cardigan','e34c91'],
+ [4,'winterFleece','Флиска «Снежок»',92,'sweater','fleece','99dbe1'],
+ [4,'whiteTeddy','Белая шубка',135,'jacket','teddy','ede7e5'],
+ [4,'sageTeam','Бомбер «Шалфей»',89,'jacket','varsity','579487'],
+ [1,'lavBra','Лиф «Лаванда»',35,'bra','softBra','b497eb'],
+ [1,'skyBra','Голубой лиф',40,'bra','sportBra','6ab9ed'],
+ [1,'peachVest','Топ «Зефир»',39,'bra','camisole','ff9ab9'],
+ [1,'jetVest','Чёрный топ',44,'bra','sportBase','342e45'],
+ [1,'lavShortie','Шортики «Лаванда»',26,'shortie','boxer','b497eb'],
+ [1,'skyBriefs','Голубые трусики',24,'shortie','briefs','6ab9ed'],
+ [1,'peachBriefs','Трусики «Зефир»',29,'shortie','briefs','ff9ab9'],
+ [1,'jetShortie','Чёрные шортики',30,'shortie','boxer','342e45'],
+ [2,'cherryBra','Вишнёвый лиф',44,'bra','softBra','c23762'],
+ [2,'cherryBriefs','Вишнёвые трусики',31,'shortie','briefs','c23762'],
+ [3,'mintVest','Мятный топ',38,'bra','camisole','72cebb'],
+ [3,'mintShortie','Мятные шортики',29,'shortie','boxer','72cebb']
+]
+for(const [day,key,name,price,slot,type,color] of layerStock){
+ itemAt(day?isLinen({slot})?linenShop:warmShop:-1,day,key,name,price,slot,type,'#'+color)
+ goods[key].layerArt=true
+}
+function layerKeywords(it){
+ if(it.slot==='sweater')return 'кофта кофточка кофты '+(it.type==='zipHood'?'толстовка зипка худи с молнией':'')
+ if(it.slot==='jacket')return 'куртка куртки верхняя одежда'
+ if(isLinen(it))return 'нижнее бельё '+['','лиф бра бюстгальтер','топ майка','низ трусики шортики'][innerShelf(it)]
+ return ''
+}
+function rackView(clothes,editing,item){
+ const linen=editing?tab===3&&rack===3:storeId===linenShop&&isLinen(item)
+ if(linen){
+  // Fitting mirror only. The saved street outfit remains untouched.
+  Object.assign(clothes,{fittingBase:true,jacket:'',sweater:'',hat:'',bag:'',neck:'',shoe:'',sock:''})
+ }else if((editing&&tab===3&&rack===1)||(!editing&&item?.slot==='sweater'))clothes.jacket=''
+ else if(item?.slot==='top'&&!editing){clothes.sweater='';clothes.jacket=''}
+}
+function shapeControl(a){
+ const level=a.bust??40
+ return '<div class="figure-control"><label for="bust">Размер груди</label><input id="bust" type="range" min="0" max="100" step="1" value="'+level+'"><output for="bust">'+level+'</output></div>'
+}
+function wardrobeList(clothes){
+ const layer=rackSlots[rack]
+ const list=catalog.filter(it=>(!layer?!isLinen(it):layerType(it)===layer)&&!isKitchenItem(it)&&(!it.price||ownsItem(it.key)||draft?.friend!==undefined&&it.slot!=='navel'&&Object.values(person(draft.friend).clothes).includes(it.key)))
+ const remove=(slot,label)=>btn('remove:'+slot,label,'secondary',clothes[slot]?'':'disabled')
+ let controls=rack===0?row(remove('shoe',clothes.shoe?'Снять обувь':'Без обуви'),remove('sock',clothes.sock?'Снять носки':'Без носков')):''
+ if(rack===1||rack===2)controls=remove(layer,rack===1?'Снять кофту':'Снять куртку')
+ if(!rack&&(clothes.sweater||clothes.jacket))controls+=row(clothes.sweater?remove('sweater','Снять кофту'):'',clothes.jacket?remove('jacket','Снять куртку'):'')
+ if(rack===3)controls=row(btn('rack:0','Вернуться к наряду','secondary'))
+ return tabs([...warmTabs,'Бельё'],rack,'rack')+controls+grid(list.map(it=>card('wear:'+it.key,preview(it.key),it.name,'',clothes[it.slot]===it.key)).join(''),'items')
+}
+
+// Adjust the outer contours at chest height only. The neckline and waist stay put.
+function bodiceFit(markup,amount=40){
+ if(!markup||amount===40)return markup
+ const size=Math.max(0,Math.min(100,amount))-40
+ return markup.replace(/ d="([^"]+)"/g,(_,d)=>' d="'+d.replace(/([MLQCT])([0-9., +\-]+)/g,(_,op,points)=>{
+  const p=points.trim().split(/[ ,]+/).map(Number)
+  if(p.length%2||p.some(x=>!Number.isFinite(x)))return op+points
+  for(let i=0;i<p.length;i+=2){
+   const x=p[i],y=p[i+1]
+   if(y<=246||y>=319||x<70||x>250)continue
+   const dx=x-160,t=Math.max(0,1-Math.abs(y-282)/36)
+   p[i]=+(x+size*.22*Math.sin(dx/39)*t).toFixed(2)
+  }
+  return op+p.join(' ')
+ })+'"')
+}
+function baseLayerArt(it){
+ const {type:t,color:c}=it,trim=tint(c,'#fffafa',.78),dark=mix(c,-.29)
+ const line=(d,col=trim,w=3)=>path(d,'none',col,w)
+ if(it.slot==='shortie'){
+  const short=t==='briefs'
+  return path(short?'M120 337Q160 349 200 337Q223 367 219 407Q193 415 164 410L160 404L156 410Q127 415 101 407Q97 367 120 337Z':
+    'M120 337Q160 349 200 337Q224 371 218 422Q197 429 164 426L160 405L156 426Q122 429 102 422Q96 371 120 337Z',c)+
+   line('M118 345Q160 357 202 345',dark,7)+
+   pair(line(short?'M102 402Q128 409 155 406':'M104 415Q128 422 155 419',trim,5))+
+   (short?pair(heart(128,371,.69,trim)+heart(143,389,.52,trim)):pair(line('M116 354Q106 380 110 415',trim,3)))+heart(160,349,.59,trim)
+ }
+ const vest=t==='camisole'||t==='sportBase',sport=t==='sportBra'||t==='sportBase'
+ const cut=vest?'M109 260Q103 278 118 296Q126 305 125 322Q160 330 195 322Q194 305 202 296Q217 278 211 260Q160 284 109 260Z':
+  'M109 260Q99 279 119 298L122 306Q160 314 198 306L201 298Q221 279 211 260Q160 286 109 260Z'
+ return pair(path('M109 267L116 251L133 246L126 272Z',c)+line('M121 251L115 264',trim,3))+
+  path(cut,c)+line('M110 261Q160 285 210 261')+line(vest?'M126 317Q160 325 194 317':'M122 301Q160 309 198 301',dark,7)+
+  (sport?pair(line('M115 269L126 296',trim,4))+star(160,288,.86,trim,'none'):heart(160,289,1.08,trim)+pair(heart(138,286,.42,trim)))
+}
+function layerArt(it){
+ if(isLinen(it))return softMaterial(baseLayerArt(it),it.slot)
+ const {type:t,color:c}=it
+ const thick=it.slot==='jacket',open=['cardigan','zipHood','trench','biker','jeanJacket','teddy','puffer'].includes(t)
+ const hood=t==='hoodie'||t==='zipHood'||t==='puffer'
+ const dark=mix(c,-.38),bright=mix(c,.48),white='#fff9f9',metal='#f1edfc'
+ const line=(d,col=dark,w=2)=>path(d,'none',col,w)
+ const long=t==='trench'||t==='teddy',end=t==='biker'||t==='jeanJacket'?331:t==='trench'?462:t==='teddy'?398:t==='cardigan'?371:t==='puffer'?366:350
+ const outer=thick?92:99,inside=t==='zipHood'?145:t==='cardigan'?141:129
+ const sleeve=t==='varsity'?white:c
+ const puffy=t==='puffer'||t==='teddy'
+ const arm=path(thick?'M126 246Q83 235 74 280L54 374Q52 391 94 392L116 291Z':'M127 248Q88 241 81 277L61 373Q59 386 94 387L119 282Z',sleeve)+
+  (puffy?rep(4,j=>{const x=76-6*j,y=279+j*28
+   return path('M'+x+' '+y+'q-14 3 -9 24q21 13 44 8l5 -25Z',c)+line('M'+(x-8)+' '+(y+24)+'q19 10 41 7',dark,3)
+  }):line('M88 287Q90 309 81 333L73 366M89 334L78 349L92 346',mix(sleeve,-.28),2))+
+  path(thick?'M55 371L96 381L93 399L51 389Z':'M62 369L97 378L94 393L59 385Z',t==='teddy'?white:dark)+
+  line(thick?'M56 380L92 389':'M63 377L94 385',t==='varsity'?white:bright,3)
+ const body='M138 245Q113 245 96 259Q91 293 101 319L'+(long?73:outer)+' '+end+'Q110 '+(end+5)+' '+inside+' '+(end+7)+'L'+inside+' 282Z'
+ let cloth=pair(arm)
+ if(open){
+  cloth+=pair(path(body,c)+line('M138 246L'+inside+' 282V'+(end+6),t==='zipHood'||t==='puffer'?metal:bright,4))
+ }else{
+  cloth+=path('M98 254L138 244Q160 270 182 244L222 254Q233 294 221 321L225 351Q160 366 95 351L99 321Q87 294 98 254Z',c)+
+   path('M96 338Q160 351 224 338L225 354Q160 367 95 354Z',dark)+line('M98 344Q160 356 222 344',bright,2)
+ }
+ if(t==='hoodie'){
+  cloth+=path('M132 311H188L204 337Q160 346 116 337Z',mix(c,-.09))+line('M133 312L119 332M187 312L201 332',bright,3)+
+   (it.key==='nightHood'?star(160,289,1.78,'#fbeb8f','none')+oval(160,290,24,7,'none',white,2,'transform="rotate(-25 160 290)"'):butterfly(160,290,.78,'#ffe0f5'))
+ }
+ if(t==='zipHood'||t==='cardigan'){
+  cloth+=pair(line('M103 331L133 312',bright,4)+line('M99 '+(end-6)+'l44 6',dark,8))
+  cloth+=t==='cardigan'?rep(5,j=>circ(135,284+j*18,3.8,white))+pair(line('M113 270L107 307M120 272L116 309',bright,2)):
+   heart(118,285,1,white)+path('M141 306H149V321H141Z',metal)
+ }
+ if(hood){
+  cloth+=pair(path('M141 244Q101 211 92 250Q100 264 143 277L151 266Z',mix(c,-.13))+
+   path('M141 245Q106 229 102 246Q121 265 151 266Z',bright)+line('M137 264L132 300',white,2.7)+circ(132,300,3,white))
+ }
+ if(t==='puffer')cloth+=pair(rep(3,j=>path('M99 '+(279+j*29)+'q-8 9 -3 25l30 5v-26Z',c)+line('M98 '+(304+j*29)+'l29 5',dark,2.7)))
+ if(t==='teddy')cloth+=pair(rep(14,i=>oval(126+2*Math.cos(i),254+10*i,10,9,i%2?white:mix(c,.79)))+path('M86 345L111 348L109 376H80Z',bright))
+ if(t==='trench'||t==='biker'){
+  cloth+=pair(path('M137 243L99 252L112 264L100 273L129 309L133 272Z',bright)+line('M103 275L128 306',metal,2)+circ(112,275,3,metal))
+  cloth+=t==='trench'?pair(path('M94 331H129V348H92Z',dark)+line('M92 379L117 361',dark,4)+rep(4,j=>circ(117,313+37*j,3.6,'#ffe598'))):
+   pair(line('M99 304L118 297',metal,3)+rep(4,i=>circ(98+i*8,326,2,metal)))
+ }
+ if(t==='jeanJacket')cloth+=pair(path('M127 244L100 254L118 274L136 258Z',bright)+line('M98 277H125M100 318H126M99 282H121V301L110 308L99 301Z',white,1.6)+circ(110,289,2.6,metal)+line('M87 275L69 364',white,1.5))
+ if(t==='sweatshirt'||t==='varsity'){
+  cloth+=line('M135 245Q160 271 185 245M97 348Q160 362 223 348',white,5)
+  if(t==='varsity')cloth+=line('M160 257V358',white,4)+rep(6,i=>circ(160,272+15*i,3,metal))+star(192,285,1.48,'#ffe090','none')+pair(line('M106 333L124 316',white,5))
+  else cloth+=group(oval(143,288,11,16,'none',white,7)+line('M170 273L159 292H184M178 276V303',white,6),'translate(3 0)')
+ }
+ if(t==='stripedKnit'||t==='fleece'){
+  cloth+=path('M137 242L183 242L189 259Q160 271 131 259Z',dark)
+  cloth+=t==='stripedKnit'?rep(4,i=>line('M98 '+(269+20*i)+'q62 12 124 0','#a7526c',8)+pair(line('M82 '+(268+i*24)+'l20 6','#a7526c',8))):
+   line('M160 262V306',metal,4)+path('M173 277H204V309H173Z',bright)+line('M175 284H202',white,4)+heart(189,296,.7,white)
+ }
+ return softMaterial(cloth,it.slot)
+}
+
 const pink='#f766a1', plum='#693454', cream='#fff8e9',gold='#ffd457'
 function icon(name,cl='ico'){
  const p=(s,c,w=4)=>path(s,c,plum,w),l=(s,c=plum,w=4)=>path(s,'none',c,w)
@@ -1399,14 +1822,11 @@ function editor(){
  tabs(['Образ','Лицо','Волосы','Одежда'].map((l,i)=>icon(['style','face','hair','shirt'][i])+l),tab,'tab')
  let inside=''
  if(tab===0){
-  inside=`<strong>Выбери образ</strong>`+grid(presets.map((pr,i)=>btn('preset:'+i,doll({...defaults,...pr},{},'head'),'head '+(a.preset===i?'on':''),`aria-label="Образ ${i+1}"`)).join(''),'presets')+palette('Цвет кожи','skin',skin)
+  inside=`<strong>Выбери образ</strong>`+grid(presets.map((pr,i)=>btn('preset:'+i,doll({...defaults,...pr},{},'head'),'head '+(a.preset===i?'on':''),`aria-label="Образ ${i+1}"`)).join(''),'presets')+palette('Цвет кожи','skin',skin)+shapeControl(a)
  }
  if(tab===1)inside=palette('Цвет глаз','eye',eyes)+palette('Цвет губ','lip',lips)+grid(attrs.map(([key,label,values])=>`<div class="picker"><small>${label}</small>${row(btn('cycle:'+key+':-1','‹'),values[a[key]],btn('cycle:'+key+':1','›'))}</div>`).join(''),'pickers')
  if(tab===2)inside=palette('Цвет волос','hair',hair)+row(btn('attr:style:8','Распущенные','secondary'),btn('attr:style:9','Пучок','secondary'))+grid(rep(10,i=>btn('attr:style:'+i,doll({...a,style:i},{},'head'),'head '+(a.style===i?'on':''),`aria-label="Причёска ${i+1}"`)),'styles')
- if(tab===3){
-  const list=catalog.filter(it=>it.price===0||g.owned.includes(it.key)||draft?.friend!==undefined&&it.slot!=='food'&&it.slot!=='navel'&&Object.values(person(draft.friend).clothes).includes(it.key))
-  inside=`<strong>${draft?'Мои вещи':'Бесплатные вещи'}</strong>`+row(btn('remove:shoe',clothes.shoe?'Снять обувь':'Без обуви','secondary',clothes.shoe?'':'disabled'),btn('remove:sock',clothes.sock?'Снять носки':'Без носков','secondary',clothes.sock?'':'disabled'))+grid(list.map(it=>card('wear:'+it.key,preview(it.key),it.name,'',clothes[it.slot]===it.key)).join(''),'items')
- }
+ if(tab===3)inside=wardrobeList(clothes)
  return top+`<div class="part">${inside}</div>`+(draft?row(btn('cancel','Отмена','secondary'),cta('saveLook','Готово','check')):cta('toJob','Дальше'))
 }
 
@@ -2231,8 +2651,8 @@ function gigAction(act,i,j){
 }
 
 const malls=[
- {name:'ТЦ «Северное сияние»',scene:'mall',sub:'3 этажа · Мода, аксессуары и кафе',levels:[[0,1,2],[3,4,5],[6,7,8]]},
- {name:'ТЦ «Кристалл»',scene:'crystal',sub:'2 этажа · Только одежда и украшения',levels:[[9,10],[11,12]]}
+ {name:'ТЦ «Северное сияние»',scene:'mall',sub:'3 этажа · Мода, аксессуары и кафе',levels:[[0,1,2,warmShop],[3,4,5,linenShop],[6,7,8]]},
+ {name:'ТЦ «Кристалл»',scene:'crystal',sub:'2 этажа · Только одежда и украшения',levels:[[9,10,skirtShop],[11,12]]}
 ,...collections]
 let mallId=null,aisle=0
 function goShopping(){
@@ -2261,14 +2681,16 @@ function mallScreen(){
  const center=malls[mallId],grocery=storeId===groceryId
  if(storeId!==null){
   const [name]=stores[storeId],food=storeId===8||grocery,it=goods[tryOn],owned=ownsItem(tryOn)
-  const list=(grocery?aisles[aisle][1].map(k=>goods[k]):catalog.filter(i=>i.shop===storeId)).filter(available).sort((a,b)=>(b.day||0)-(a.day||0))
+  const list=(grocery?aisles[aisle][1].map(k=>goods[k]):catalog.filter(i=>onShelf(i,storeId,aisle))).filter(available).sort((a,b)=>(b.day||0)-(a.day||0))
+  const label=i=>storeId===skirtShop&&aisle?i.name.split(' · ')[0]:i.name
   const stock=k=>food&&g.food[k]?'<b class="stock">×'+g.food[k]+'</b>':''
   const out=delivery?cta('shops','К доставке','home'):g.phase!=='mall'?cta('shops','Вернуться на кухню','home'):grocery?row(btn('map','К другим ТЦ','secondary'),cta('home','Домой','home')):btn('shops','К магазинам','secondary')
   const set=storeId===runwayId&&!it
   const buy=owned&&it?.slot==='utensil'?textLine('Уже на кухне','good'):
    set?(tryOn==='complete'?cta('buy',purchaseCost()?'Весь образ за '+purchaseCost():'Надеть весь образ','shop',g.cash<purchaseCost()):cta('try:complete','Примерить весь образ','shirt')):it?cta('buy',owned?'Надеть':(food?(delivery?'Заказать за ':'Купить за '):storeId===studioId?'Проколоть за ':'Купить и надеть за ')+it.price,owned?'check':'shop',!owned&&g.cash<it.price):''
   return title(delivery?'Доставка на дом':name,'shops')+(grocery?'<div class="aisles">'+tabs(aisles.map(([label])=>label),aisle,'aisle')+'</div>':'')+
-   grid(list.map(i=>card('try:'+i.key,preview(i.key)+stock(i.key),(i.day===g.day?'<b class="fresh-badge">NEW</b> ':'')+i.name,ownsItem(i.key)?tag('Куплено'):money(i.price),i.key===tryOn)).join(''),'stock-grid')+
+   (storeTabs(storeId)?tabs(storeTabs(storeId),aisle,'aisle'):'')+
+   grid(list.map(i=>card('try:'+i.key,preview(i.key)+stock(i.key),(i.day===g.day?'<b class="fresh-badge">NEW</b> ':'')+label(i),ownsItem(i.key)?tag('Куплено'):money(i.price),i.key===tryOn)).join(''),storeTabs(storeId)?'stock-grid boutique-grid':'stock-grid')+
    buy+
    (tryOn==='complete'?textLine('Шубка с топом, джинсы, чокер и платформы. '+(g.cash<purchaseCost()?'Не хватает '+(purchaseCost()-g.cash)+' монет.':'Оплата только за новые вещи.')):'')+
    (it&&!owned&&g.cash<it.price?textLine('Не хватает '+(it.price-g.cash)+' монет.','bad'):'')+out
@@ -2333,7 +2755,7 @@ const basename=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9 ]
 function searchHits(){
  const terms=basename(searchTerm).split(/\s+/).filter(Boolean)
  if(!terms.length)return textLine('Введи название вещи, магазина или ТЦ. Можно искать по словам «топ», «90-е», «шорты», «угги» или «пижама».')
- const results=catalog.filter(x=>available(x)&&terms.every(w=>basename([x.name,slots[x.slot],stores[x.shop][0],malls[shopMall(x.shop)]?.name,x.slot==='utensil'?(x.key==='pot'?'посуда':'посуда сковорода'):isKitchenItem(x)?'еда продукты готовка':x.type==='ankle'?'угги':x.slot==='navel'?'пирсинг':x.type==='bat'?'летучая мышка крылья':x.type==='printed'?'белый рисунок звезды':x.type==='spiky'?'колючий шипы':['bootcut','flare','showjeans'].includes(x.type)?'джинсы клёш':''].join(' ')).includes(w)))
+ const results=catalog.filter(x=>available(x)&&terms.every(w=>basename([x.name,x.skirt?skirtKeywords(x):layerKeywords(x),slots[x.slot],stores[x.shop][0],malls[shopMall(x.shop)]?.name,x.slot==='utensil'?(x.key==='pot'?'посуда':'посуда сковорода'):isKitchenItem(x)?'еда продукты готовка':x.type==='ankle'?'угги':x.slot==='navel'?'пирсинг':x.type==='bat'?'летучая мышка крылья':x.type==='printed'?'белый рисунок звезды':x.type==='spiky'?'колючий шипы':['bootcut','flare','showjeans'].includes(x.type)?'джинсы клёш':''].join(' ')).includes(w)))
  const makeup=beautyHits(terms)
  return results.length+makeup.length?textLine('Нашлось '+(results.length+makeup.length))+'<div class="scroll-list">'+makeup.map(x=>tile('pear:'+x.key,cosmeticArt(x),cosmeticLabel(x)+' '+money(x.price),pearName)).join('')+results.map(x=>tile('find:'+x.key,preview(x.key),x.name+' '+money(x.price),isKitchenItem(x)?'У дома':malls[shopMall(x.shop)]?.name||stores[x.shop][0])).join('')+'</div>':textLine('Ничего не нашлось. Попробуй другое слово.')
 }
@@ -2440,7 +2862,7 @@ function townAction(act,arg,i){
   if(!g.dayLook)g.dayLook={...g.clothes}
   const top=g.owned.filter(k=>goods[k].type==='sleep').at(-1)
   const shorts=g.owned.filter(k=>goods[k].type==='sleepShort').at(-1)
-  g.clothes.top=top||'nighttee';g.clothes.bottom=shorts||'nightshorts';g.clothes.shoe='slippers';g.clothes.bag='';g.clothes.hat=''
+  g.clothes.jacket='';g.clothes.sweater='';g.clothes.top=top||'nighttee';g.clothes.bottom=shorts||'nightshorts';g.clothes.shoe='slippers';g.clothes.bag='';g.clothes.hat=''
   toast('Готово ко сну!')
  }
 }
@@ -2467,7 +2889,7 @@ function resetFriends(){friendId=0;fromSMS=false}
 function person(id){
  if(g.social.looks[id])return g.social.looks[id]
  const [name,,,preset,hair,style]=friends[id],base='mall'+id+'_'
- return {name,avatar:{...defaults,...presets[preset],hair,style,preset},clothes:{...basic,top:base+(id%5),bottom:base+['jeans','skirt','short'][id%3],shoe:base+'ugg',bag:['kit','berry','luna'][id%3]}}
+ return {name,avatar:{...defaults,...presets[preset],hair,style,preset},clothes:{...basic,[goods[base+(id%5)].slot]:base+(id%5),bottom:base+['jeans','skirt','short'][id%3],shoe:base+'ugg',bag:['kit','berry','luna'][id%3]}}
 }
 const personName=i=>esc(person(i).name)
 const guestVisible=()=>g.social.guest!==null&&!draft&&!zoom&&['walk','mall','home','morning'].includes(g.phase)
@@ -2681,7 +3103,7 @@ function kitchenScene(key,stage,cuts){
 // Ready meals, raw ingredients and kitchen equipment use the same shop, but
 // only ready meals can be eaten. Equipment never counts as a fashion purchase.
 const isKitchenItem=it=>['food','ingredient','utensil'].includes(it.slot)
-const ownsItem=k=>goods[k]?.slot==='utensil'?g.cookware.includes(k):g.owned.includes(k)
+const ownsItem=k=>goods[k]?.slot==='utensil'?g.cookware.includes(k):g.owned.includes(k)||(k==='rhinestones'&&g.owned.includes('pinkfur'))
 const edibleKeys=()=>Object.keys(g.food).filter(k=>g.food[k]>0&&goods[k]?.slot==='food')
 const inKitchen=()=>g.phase==='morning'&&(view==='breakfast'||!!g.cooking)||g.phase==='home'&&g.room===1
 function putInKitchen(key){
@@ -3387,6 +3809,7 @@ function fresh(){
 function migrate(s){
  if(!s){ensureStock(1);return fresh()}
  s.health??=wellness();s.social??=friendsState()
+ restoreLayers(s)
  s.payroll??=emptyPayroll();s.gig??=null
  s.beauty??=beautyCase()
  s.cookware??=[];s.cooking??=null
@@ -3466,6 +3889,13 @@ function musicState(){
 }
 player.onplay=player.onpause=musicState
 document.addEventListener('input',e=>{
+ if(e.target.id==='bust'){
+  const a=avatar()
+  a.bust=Number(e.target.value)
+  $('output[for="bust"]').textContent=a.bust
+  $('.figure>.doll').outerHTML=doll(a,look(),zoom?'zoom':'',false,false,'',draft?.friend!==undefined||!g.started?{}:makeupPaint())
+  if(!draft)save()
+ }
  if(e.target.id==='clientReply'){g.work.rounds[g.work.index].draft=e.target.value;save()}
  if(e.target.id==='vol')player.volume=e.target.value/100
  if(e.target.id==='seek'&&isFinite(player.duration))player.currentTime=e.target.value/1000*player.duration
@@ -3535,6 +3965,8 @@ function draw(){
  if(tryOn==='complete'&&!draft)wearDisplay(clothes)
  if(p?.slot==='navel'&&!draft&&!isCrop(clothes.top))clothes.top='simpleCrop'
  if(p&&!draft&&!isKitchenItem(p))clothes[p.slot]=p.key
+ rackView(clothes,editing,p)
+ if(p?.slot==='navel'&&!draft){clothes.sweater='';clothes.jacket=''}
  const message=g.mood&&!editing?reactions.find(r=>r[0]===g.mood)?.[3]:''
  const content=editing?editor():gamePanel(phase),other=beauty?'':companion()
  const actor=beauty?beautyMirror():`${message?`<span class="speech">${message}</span>`:''}<div class="figure${other?' paired':''}">${other}${zoom?'':decoration()}${doll(avatar(),clothes,zoom?'zoom':'',!editing&&(g.tired||condition()||phase==='over'),phase==='over'&&g.reason==='hunger',editing?'':g.mood,draft?.friend!==undefined||!g.started||editing&&tab===1?{}:makeupPaint())}<span id="speaker" >♫</span></div>${actions?`<div class="actions">${!editing&&active?round('contacts','phone','Мои подруги','friends-phone')+mirrorLink():''}${actions}</div>`:''}`
@@ -3562,7 +3994,7 @@ function restart(){
  resetCity();resetFriends();beauty=null
  g={...fresh(),stamp:g.stamp}
  draft=tryOn=storeId=mallId=null
- savedScroll=tab=floor=aisle=0;zoom=false;modal=view=screen=night=''
+ savedScroll=rack=tab=floor=aisle=0;zoom=false;modal=view=screen=night=''
 }
 function action(value){
  let [act,arg,arg2]=value.split(':'),i=Number(arg),j=Number(arg2)
@@ -3598,7 +4030,7 @@ function action(value){
  if(act==='goalView'){modal='goal';renderModal();return}
  if(act==='another')modal='another'
  socialAction(act,arg,i)
- if(act==='wardrobe'){draft={avatar:{...g.avatar},clothes:{...g.clothes},name:g.name};tab=3;zoom=false}
+ if(act==='wardrobe'){rack=0;draft={avatar:{...g.avatar},clothes:{...g.clothes},name:g.name};tab=3;zoom=false}
  if(act==='cancel'){if(draft?.friend!==undefined)modal=g.social.circle[friendId]?'chat':'profile';draft=null;zoom=false}
  if(act==='saveLook'||act==='toJob'){
   const name=(draft||g).name.trim()
@@ -3610,9 +4042,10 @@ function action(value){
   g.name=name;zoom=false
  }
  if(act==='nickname')(draft||g).name=pick(['Искра','Luna','Киви','Мила','Cherry','Snow','Ари','Соня','Лёва','Mika'])+Math.floor(Math.random()*100)
- if(act==='tab'){tab=i;zoom=tab===1;savedScroll=0}
+ if(act==='tab'){tab=i;rack=0;zoom=tab===1;savedScroll=0}
+ if(act==='rack'){rack=i;savedScroll=0;zoom=false}
  if(act==='zoom')zoom=!zoom
- if(act==='preset'){Object.assign(a,defaults,presets[i],{preset:i})}
+ if(act==='preset'){Object.assign(a,defaults,presets[i],{preset:i,bust:a.bust??40})}
  if(act==='attr'){a[arg]=j;if(arg==='style'&&j>=8)clothes.hat=''}
  if(act==='cycle'){
   let n=attrs.find(x=>x[0]===arg)[2].length
@@ -3623,7 +4056,7 @@ function action(value){
   Object.assign(a,defaults,presets[n],{preset:n,style:Math.floor(Math.random()*10),hair:Math.floor(Math.random()*hair.length),eye:Math.floor(Math.random()*eyes.length)})
   for(const slot of ['top','bottom','shoe'])clothes[slot]=pick(catalog.filter(it=>it.slot===slot&&(!it.price||g.owned.includes(it.key)))).key
  }
- if(act==='remove'&&['sock','shoe'].includes(arg))clothes[arg]=''
+ if(act==='remove'&&['sock','shoe','sweater','jacket'].includes(arg))clothes[arg]=''
  if(act==='wear'){
   const slot=goods[arg].slot
   clothes[slot]=clothes[slot]===arg&&(!basic[slot]||slot==='shoe')?'':arg
@@ -3719,7 +4152,10 @@ function action(value){
  if(act==='skipDinner'&&view==='supper')endDay(true)
  reward();save();draw()
  if(before===screen&&!['tab','answer','sendClient','advance','serve','eat'].includes(act))$('.panel').scrollTop=scroll
- if(act==='try'||act==='find')$('.panel [data-a="buy"]')?.scrollIntoView({block:'nearest'})
+ if(act==='try'||act==='find'){
+  $('.boutique-grid .on')?.scrollIntoView({block:'nearest'})
+  $('.panel [data-a="buy"]')?.scrollIntoView({block:'nearest'})
+ }
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]')
