@@ -270,6 +270,11 @@ header .share{background:var(--blue)}
 }
 @media(max-width:360px){.actor .actions .friends-phone{bottom:4.2em}.dialog .row .secondary{font-size:.84em}}
 @media(max-height:500px) and (orientation:landscape){.scroll-list{max-height:36vh}.friendPreview{height:33vh}.dialog .chatlog{min-height:5em}}
+.panel .chrome:has(.replay){display:flex;flex-shrink:0;padding-block:4px}
+.chrome .replay{min-height:32px;padding:0 .88em;border-radius:2em;border:1px solid #954688;background:var(--glass);box-shadow:inset 0 0 0 2px #fff,0 2px #ac589c;color:#602663;font:700 max(12px,.84rem)/1 Verdana,Tahoma,sans-serif;white-space:nowrap}
+.replay svg{width:1.26em;height:1.26em;color:#be217c}
+.dialog .reset-name{overflow-wrap:anywhere}
+@media(max-width:360px){.chrome:has(.replay) i{margin:0}.chrome .replay{padding-inline:.62em}}
 
 .doll{filter:drop-shadow(6px 9px 9px #371a4345)}
 .figure:before{width:53%;height:6%;bottom:-1%;background:radial-gradient(ellipse,#35182e87 0%,#36204d42 40%,transparent 71%);transform:skewX(-35deg)}
@@ -1608,13 +1613,13 @@ function gameOver(reason){
  g.phase='over';g.reason=reason;g.mood='';view=modal='';zoom=false
 }
 function over(){
- if(g.reason==='hunger')return title('Игра окончена')+textLine('К сожалению, вы погибли от голода.','big bad')+textLine('В следующей игре ешьте побольше.','bold')+cta('restart','Начать заново')
+ if(g.reason==='hunger')return title('Игра окончена')+textLine('К сожалению, вы погибли от голода.','big bad')+textLine('В следующей игре ешьте побольше.','bold')+cta('restart','Играть заново')
  if(g.reason==='jobs')return title('Вакансий не осталось')+textLine('Вас уволили со всех семи работ. Вы остались без работы и жилья.','bad')+
  textLine(g.careers.some(c=>c?.rude)?'Вы были слишком агрессивны. В следующей игре попробуйте быть менее агрессивными.':'В следующей игре постарайтесь внимательнее выполнять задания.','bold')+
- textLine('Игра окончена','big')+(!g.mood?emotions():'')+cta('restart','Начать заново')
+ textLine('Игра окончена','big')+(!g.mood?emotions():'')+cta('restart','Играть заново')
  return title('Тебя выселили')+textLine('Аренда не оплачена вовремя. Ты осталась без жилья.','bad')+
  textLine('Игра проиграна','big')+textLine(`Дней в городе - ${g.day}. Покупок - ${g.owned.length}.`)+
- (!g.mood?emotions():'')+cta('restart','Начать заново')
+ (!g.mood?emotions():'')+cta('restart','Играть заново')
 }
 function personal(){
  if(g.goal===null)return textLine(g.won.length===goals.length?'Все цели достигнуты! Продолжай играть в своё удовольствие.':'Выбери новую цель.')
@@ -1648,7 +1653,10 @@ function brand(){
 const pixelHeart=svg(path('M4 0h8v4h4V0h8v4h4v8h-4v4h-4v4h-4v4h-4v-4H8v-4H4v-4H0V4h4Z','#f53695','#802c83',1.8)+path('M5 4h6v3H8v3H5Z','white'),'-2 -2 32 28','pixel')
 function chromeTitle(){
  const title=draft?'closet':storeId===groceryId?'market':({edit:'avatar',job:'jobs',extra:'jobs',walk:'city',goal:'dream',morning:'diary',work:'shift',result:'payday',mall:'shopping',home:'home',over:'game-over'})[g.phase]
- return `<div class="chrome"><span>${pixelHeart} ${title}.exe</span><i></i><span>2004 &nbsp; ${rep(3,()=>pixelHeart)}</span></div>`
+ const end=g.phase==='edit'||g.phase==='over'
+  ?`<span>2004 &nbsp; ${rep(3,()=>pixelHeart)}</span>`
+  :btn('resetAsk','<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5M3 8a7 7 0 1 1 .8 6"/></svg>Играть заново','replay')
+ return `<div class="chrome"><span>${pixelHeart} ${title}.exe</span><i></i>${end}</div>`
 }
 function equalizer(){
  return `<div class="bars ${playing()?'active':''}">${rep(24,i=>`<i style="--amt:${.25+Math.random()*.75};animation-delay:-${i*.18}s"></i>`)}</div>`
@@ -1791,10 +1799,6 @@ function switchPlayer(id){
    localStorage.setItem(playerKey(id),JSON.stringify(next))
   }
  }catch{toast('Не удалось открыть профиль. Проверь место в браузере.');return}
- // Local audio belongs to the player who selected it.
- player.pause();player.removeAttribute('src');player.load()
- for(const s of songs)URL.revokeObjectURL(s.url)
- songs=[];song=0
  restart();playerId=id;keySave=playerKey(id);g=migrate(next);rememberPlayer();draw()
  toast(g.name?'Привет, '+g.name+'!':'Придумай имя для нового игрока.')
 }
@@ -1904,8 +1908,10 @@ function renderModal(){
  if(modal==='settings')body=title('Настройки','close')+textLine('Зимний город · '+malls.length+' ТЦ · 2004','bold')+textLine(storage?'Прогресс сохраняется в этом браузере.':'Браузер заблокировал сохранение. Игра доступна до закрытия страницы.')+
  textLine('За все верные ответы - повышение. Две жалобы за смену или две плохие смены подряд на одном месте - увольнение. Если потеряешь все семь работ, игра закончится.')+
  textLine('Шесть пропущенных завтраков и ужинов подряд - гибель от голода. Еда не исправляет ошибки. Каждый вечер зайди в магазин. Плати за квартиру каждые три дня.')+
- btn('players','Игроки и сохранения','answer')+btn('quiet',quiet?'Включить снег и анимацию':'Убрать снег и анимацию','answer')+btn('music','Мой плеер','answer')+btn('transfer','Поделиться игрой','answer')+btn('resetAsk','Новая игра','answer bad')
- if(modal==='confirm')body=title('Новая игра?')+textLine('Вещи и прогресс текущего игрока будут потеряны. Другие профили сохранятся.')+btn('close','Продолжить игру','secondary')+btn('restart','Начать заново','answer bad')
+ btn('players','Игроки и сохранения','answer')+btn('quiet',quiet?'Включить снег и анимацию':'Убрать снег и анимацию','answer')+btn('music','Мой плеер','answer')+btn('transfer','Поделиться игрой','answer')+btn('resetAsk','Играть заново','answer bad')
+ if(modal==='confirm')body=title('Играть заново?')+textLine('Профиль «'+esc(g.name.trim()||'Без имени')+'»','bold reset-name')+
+ textLine('Имя, образ, покупки и весь прогресс этого игрока удалятся навсегда. Другие сохранения останутся.')+
+ btn('close','Отмена','secondary')+btn('restart','Да, начать с нуля','answer bad')
  if(modal==='stale')body=title('Игра открыта ещё раз')+textLine('В другой вкладке есть более новое сохранение.')+cta('reload','Загрузить его')
  el.innerHTML=`<section class="dialog" role="dialog" aria-modal="true">${body}</section>`
  if($('.chatlog'))$('.chatlog').scrollTop=$('.chatlog').scrollHeight
@@ -1953,7 +1959,15 @@ function draw(){
  renderModal()
 }
 function restart(){
- resetCity();resetFriends();let stamp=g.stamp;g=fresh();g.stamp=stamp;draft=null;tab=floor=aisle=0;zoom=false;modal=view=screen=night='';tryOn=storeId=mallId=null;$('#toast').textContent=''
+ player.pause();player.removeAttribute('src');player.load()
+ for(const s of songs)URL.revokeObjectURL(s.url)
+ songs=[];song=0
+ clearTimeout(timer);$('#toast').textContent=''
+ document.querySelectorAll('.confetti').forEach(node=>node.remove())
+ resetCity();resetFriends()
+ g={...fresh(),stamp:g.stamp}
+ draft=tryOn=storeId=mallId=null
+ savedScroll=tab=floor=aisle=0;zoom=false;modal=view=screen=night=''
 }
 function action(value){
  let [act,arg,arg2]=value.split(':'),i=Number(arg),j=Number(arg2)
@@ -1972,8 +1986,11 @@ function action(value){
  if(act==='track'){track(i);return}
  if(act==='play'){if(playing())player.pause();else if(player.src)player.play().catch(()=>toast('Выбери другой файл.'));else track(0);return}
  if(act==='quiet')quiet=!quiet
- if(act==='resetAsk')modal='confirm'
- if(act==='restart')restart()
+ if(act==='resetAsk'){modal='confirm';renderModal();$('.dialog [data-a="close"]').focus();return}
+ if(act==='restart'){
+  if(modal!=='confirm'&&g.phase!=='over')return
+  restart();save();draw();return
+ }
  if(act==='goalView')modal='goal'
  if(act==='another')modal='another'
  socialAction(act,arg,i)
